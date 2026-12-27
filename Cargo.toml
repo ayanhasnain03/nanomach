@@ -1,0 +1,75 @@
+[package]
+name = "ai-computer-agent"
+version = "0.1.0"
+edition = "2021"
+description = "Natasha — cross-platform terminal AI computer agent"
+license = "MIT"
+rust-version = "1.95"
+
+[dependencies]
+# Protocol / agent surface
+agent-client-protocol = "2.2.0"
+rmcp = { version = "3.5.0", features = [
+    "server",
+    "client",
+    "transport-io",
+    "transport-child-process",
+    "transport-streamable-http-client-reqwest",
+    "macros",
+] }
+schemars = "1"
+
+# TUI
+crossterm = "0.29.0"
+ratatui = "0.30.2"
+
+# Computer use
+enigo = "0.6.1"
+pinray = "0.2.6"
+
+# LLM
+rig-core = { version = "0.43.0", features = ["reqwest"] }
+
+# Async / serde / util
+anyhow = "1"
+async-stream = "0.3"
+base64 = "0.22"
+futures = "0.3.34"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+regex = "1"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+thiserror = "2"
+tokio = { version = "1.53.2", features = ["rt-multi-thread", "macros", "sync", "time", "signal", "process", "io-util", "fs"] }
+tokio-util = { version = "0.7.19", features = ["rt"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+walkdir = "2"
+zstd = "0.14.0"
+
+# Code intelligence
+tree-sitter = "0.27.0"
+tree-sitter-go = "0.25"
+tree-sitter-javascript = "0.25"
+tree-sitter-python = "0.25"
+tree-sitter-rust = "0.24"
+tree-sitter-typescript = "0.23"
+
+# Optimal engines (search / discover / hash / index / edit / context)
+kloudcode_bench = { path = "optimal-tools" }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+opt-level = 3
+panic = "abort"
+overflow-checks = false
+
+[profile.release-fast]
+inherits = "release"
+lto = "thin"
+codegen-units = 16
+
+[profile.dev]
+opt-level = 1

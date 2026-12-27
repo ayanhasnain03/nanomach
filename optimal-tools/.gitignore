@@ -1,0 +1,15 @@
+/target/
+/datasets/
+/reports/*.json
+/reports/*.md
+/reports/*.csv
+/reports/*.html
+!/reports/.gitkeep
+Cargo.lock
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+*.pdb
+/tmp/
+/bench_work/
