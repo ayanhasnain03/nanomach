@@ -1,0 +1,4 @@
+name,category,profile,normal_ns,optimized_ns,speedup,time_reduction_pct,throughput_improvement_pct,normal_mb_s,optimized_mb_s,normal_p50_ns,optimized_p50_ns,normal_p95_ns,optimized_p95_ns,normal_p99_ns,optimized_p99_ns,normal_peak_ram,optimized_peak_ram,correctness_ok,winner,regression
+hash_sha256,hashing,small,169162290,57858160,2.9237,65.80,192.37,59.3760,173.6000,165208900,66147300,201770700,75584200,201770700,75584200,243142656,243142656,true,optimized,false
+hash_blake3,hashing,small,166042580,52189960,3.1815,68.57,218.15,60.4916,192.4542,167727400,49628100,177469900,81108700,177469900,81108700,243220480,243220480,true,optimized,false
+hash_xxh3,hashing,small,158845580,53074180,2.9929,66.59,199.29,63.2323,189.2479,160463500,50248200,172922100,73215100,172922100,73215100,243240960,243236864,true,optimized,false

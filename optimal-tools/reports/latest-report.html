@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>KloudCode · Benchmark Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink: #12202c;
+  --muted: #5a6b78;
+  --line: #d7e0e7;
+  --paper: #f4f7f5;
+  --panel: #ffffff;
+  --normal: #6d7f8f;
+  --opt: #0f8a6a;
+  --opt-soft: #d7f3ea;
+  --warn: #b45309;
+  --warn-soft: #fff1de;
+  --bad: #b42318;
+  --bad-soft: #fde8e6;
+  --ok: #0f7a4f;
+  --ok-soft: #e3f6ec;
+  --shadow: 0 1px 0 rgba(18,32,44,.04), 0 12px 32px rgba(18,32,44,.06);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, #dff3ea 0%, transparent 55%),
+    radial-gradient(900px 420px at 100% 0%, #e8eef5 0%, transparent 50%),
+    var(--paper);
+  font-family: "Outfit", system-ui, sans-serif;
+  line-height: 1.45;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+.brand {
+  display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between;
+  gap: 1rem; margin-bottom: 1.5rem;
+}
+.brand-mark {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700; letter-spacing: -0.04em; line-height: 1;
+}
+.brand-mark span { color: var(--opt); }
+.brand-sub { color: var(--muted); margin: 0.35rem 0 0; max-width: 34rem; }
+.stamp {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem; color: var(--muted);
+  text-align: right;
+}
+.verdict {
+  background: linear-gradient(135deg, #103528 0%, #0f8a6a 58%, #2bb38a 100%);
+  color: #f3fffa;
+  border-radius: 18px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1.25rem;
+}
+.verdict-kicker {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+  opacity: 0.8; margin: 0 0 0.35rem;
+}
+.verdict h1 {
+  margin: 0; font-size: clamp(1.35rem, 3vw, 1.85rem);
+  font-weight: 650; letter-spacing: -0.02em;
+}
+.verdict p { margin: 0.45rem 0 0; opacity: 0.9; max-width: 42rem; }
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  box-shadow: var(--shadow);
+}
+.kpi .label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.7rem; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+}
+.kpi .value {
+  font-size: 1.55rem; font-weight: 700; letter-spacing: -0.03em;
+  margin-top: 0.2rem;
+}
+.kpi .hint { font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
+.kpi.warn .value { color: var(--warn); }
+.kpi.bad .value { color: var(--bad); }
+.kpi.good .value { color: var(--ok); }
+
+.howto {
+  display: grid; gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin-bottom: 1.75rem;
+}
+.howto article {
+  border-left: 3px solid var(--opt);
+  padding: 0.15rem 0 0.15rem 0.85rem;
+}
+.howto h3 { margin: 0; font-size: 0.95rem; }
+.howto p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.9rem; }
+
+.legend {
+  display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;
+  margin: 0 0 1rem; color: var(--muted); font-size: 0.88rem;
+}
+.swatch {
+  display: inline-block; width: 14px; height: 8px; border-radius: 999px;
+  vertical-align: middle; margin-right: 0.35rem;
+}
+.swatch.n { background: var(--normal); }
+.swatch.o { background: var(--opt); }
+
+.filters {
+  display: flex; flex-wrap: wrap; gap: 0.45rem;
+  margin-bottom: 1.25rem; position: sticky; top: 0; z-index: 5;
+  padding: 0.65rem 0; background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+.chip {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  font: inherit; font-size: 0.86rem; font-weight: 500;
+  cursor: pointer;
+}
+.chip:hover { border-color: #9db0bd; }
+.chip.active {
+  background: var(--ink); color: #fff; border-color: var(--ink);
+}
+
+.category { margin-bottom: 1.75rem; }
+.category[hidden] { display: none; }
+.cat-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem;
+  align-items: end; margin-bottom: 0.75rem;
+}
+.cat-head h2 {
+  margin: 0; font-size: 1.35rem; letter-spacing: -0.02em;
+}
+.cat-blurb { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.92rem; }
+.cat-stats {
+  display: flex; flex-wrap: wrap; gap: 0.75rem;
+  font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; color: var(--muted);
+}
+.cat-stats .bad { color: var(--bad); }
+
+.bench {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.95rem 1rem;
+  margin-bottom: 0.55rem;
+  box-shadow: var(--shadow);
+}
+.bench-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(180px, 1.6fr) auto;
+  gap: 0.85rem; align-items: center;
+}
+@media (max-width: 820px) {
+  .bench-top { grid-template-columns: 1fr; }
+}
+.bench-name {
+  font-weight: 600; letter-spacing: -0.01em;
+}
+.bench-id {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem;
+}
+.meta-line {
+  display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.4rem;
+}
+.pill {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.7rem;
+  border-radius: 999px;
+  padding: 0.18rem 0.5rem;
+  background: #eef3f6; color: var(--muted);
+}
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.fail { background: var(--bad-soft); color: var(--bad); }
+
+.bars { display: grid; gap: 0.35rem; }
+.bar-row {
+  display: grid; grid-template-columns: 72px 1fr auto;
+  gap: 0.5rem; align-items: center;
+  font-size: 0.78rem;
+}
+.bar-row .who { color: var(--muted); font-family: "IBM Plex Mono", monospace; }
+.track {
+  height: 10px; background: #e8eef3; border-radius: 999px; overflow: hidden;
+}
+.fill { height: 100%; border-radius: 999px; }
+.fill.n { background: var(--normal); }
+.fill.o { background: var(--opt); }
+.bar-row .ms {
+  font-family: "IBM Plex Mono", monospace;
+  min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 600; font-size: 0.9rem;
+  border-radius: 12px; padding: 0.55rem 0.7rem;
+  text-align: center; min-width: 5.5rem;
+}
+.badge.win { background: var(--opt-soft); color: var(--opt); }
+.badge.flat { background: #eef3f6; color: var(--muted); }
+.badge.lose { background: var(--bad-soft); color: var(--bad); }
+.badge .sub {
+  display: block; font-weight: 500; font-size: 0.68rem;
+  margin-top: 0.15rem; opacity: 0.85;
+}
+
+details.more { margin-top: 0.7rem; }
+details.more summary {
+  cursor: pointer; color: var(--muted); font-size: 0.84rem;
+  list-style: none;
+}
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::before { content: "▸ "; }
+details.more[open] summary::before { content: "▾ "; }
+.grid-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.55rem; margin-top: 0.65rem;
+}
+.metric {
+  background: #f7fafb; border-radius: 10px; padding: 0.55rem 0.65rem;
+}
+.metric .k {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.metric .v { font-weight: 600; margin-top: 0.1rem; font-variant-numeric: tabular-nums; }
+.notes {
+  margin: 0.55rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.84rem;
+}
+
+.insights {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  margin: 2rem 0 1.25rem;
+}
+.insights h2 { margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+.insights ul { margin: 0; padding-left: 1.15rem; }
+.insights li { margin: 0.35rem 0; }
+.insights .tag {
+  font-family: "IBM Plex Mono", monospace; font-size: 0.75rem;
+  background: var(--opt-soft); color: var(--opt);
+  border-radius: 6px; padding: 0.1rem 0.35rem;
+}
+.insights .tag.warn { background: var(--warn-soft); color: var(--warn); }
+.insights .tag.bad { background: var(--bad-soft); color: var(--bad); }
+
+.footer {
+  margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 0.86rem;
+}
+.footer dl {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.55rem 1rem; margin: 0.75rem 0 0;
+}
+.footer dt {
+  font-family: "IBM Plex Mono", monospace; font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.footer dd { margin: 0.1rem 0 0; color: var(--ink); font-weight: 500; }
+.empty {
+  text-align: center; color: var(--muted); padding: 2rem; display: none;
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="brand">
+    <div>
+      <div class="brand-mark">Kloud<span>Code</span></div>
+      <p class="brand-sub">Performance Benchmark Lab — Normal (sequential) vs Optimized (parallel, cached, incremental) on the same dataset.</p>
+    </div>
+    <div class="stamp">
+      profile <strong>small</strong><br/>
+      1030 files · 10.1 MB<br/>
+      2026-11-02 02:47:33 UTC
+    </div>
+  </header>
+
+  <section class="verdict" aria-label="Run verdict">
+    <p class="verdict-kicker">Measured on your machine · nothing fabricated</p>
+    <h1>Optimized won 30 of 31 · avg 1726.7× faster</h1>
+    <p>Bars are relative wall time within each row (shorter = faster). Speedup = Normal time ÷ Optimized time. Values above 1× mean Optimized is faster.</p>
+  </section>
+
+  <section class="kpis" aria-label="Key numbers">
+    <div class="kpi good">
+      <div class="label">Optimized wins</div>
+      <div class="value">30/31</div>
+      <div class="hint">1 tie · 0 normal</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Avg speedup</div>
+      <div class="value">1726.7×</div>
+      <div class="hint">across finite results</div>
+    </div>
+    <div class="kpi good">
+      <div class="label">Biggest win</div>
+      <div class="value">49662.5×</div>
+      <div class="hint">Symbol lookup</div>
+    </div>
+    <div class="kpi good">
+      <div class="label">Regressions</div>
+      <div class="value">0</div>
+      <div class="hint">&gt;5% slower than Normal</div>
+    </div>
+    <div class="kpi good">
+      <div class="label">Correctness</div>
+      <div class="value">31/31</div>
+      <div class="hint">engines agree on outputs</div>
+    </div>
+  </section>
+
+  <section class="howto" aria-label="How to read">
+    <article>
+      <h3>1. Start with the verdict</h3>
+      <p>One sentence tells you if Optimized is ahead overall and whether any benches regressed.</p>
+    </article>
+    <article>
+      <h3>2. Filter by category</h3>
+      <p>Jump to search, hashing, indexing, editing, or concurrency without scrolling the whole table.</p>
+    </article>
+    <article>
+      <h3>3. Compare the bars</h3>
+      <p>Gray = Normal, teal = Optimized. Open “Details” for P50/P95, CPU, and peak RAM.</p>
+    </article>
+  </section>
+
+  <div class="legend">
+    <span><span class="swatch n"></span>Normal (baseline)</span>
+    <span><span class="swatch o"></span>Optimized</span>
+    <span>warmup 3 · measured 10 · workers 8</span>
+  </div>
+
+  <nav class="filters" aria-label="Filter by category"><button type="button" class="chip active" data-filter="all">All</button><button type="button" class="chip" data-filter="cache">Cache</button><button type="button" class="chip" data-filter="concurrency">Concurrency</button><button type="button" class="chip" data-filter="context">Context</button><button type="button" class="chip" data-filter="discovery">Discovery</button><button type="button" class="chip" data-filter="editing">Editing</button><button type="button" class="chip" data-filter="hashing">Hashing</button><button type="button" class="chip" data-filter="indexing">Indexing</button><button type="button" class="chip" data-filter="intelligence">Intelligence</button><button type="button" class="chip" data-filter="search">Search</button></nav>
+  <p class="empty" id="empty-msg">No benchmarks in this category.</p>
+
+  
+<section class="category" data-category="cache">
+  <header class="cat-head">
+    <div>
+      <h2>Cache</h2>
+      <p class="cat-blurb">Cold vs warm repeated queries with engine caches.</p>
+    </div>
+    <div class="cat-stats">
+      <span><strong>2</strong>/2 optimized wins</span>
+      <span>avg <strong>14.0×</strong></span>
+      
+    </div>
+  </header>
+  <div class="bench-list">
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Cache cold search</div>
+      <div class="bench-id">cache_cold_search</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">400.8ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:3.7%"></div></div>
+        <span class="ms">14.9ms</span>
+      </div>
+    </div>
+    <div class="badge win">26.98×<span class="sub">96% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">348.2ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">14.6ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">625.0ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">24.4ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">2.8</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">75.7</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">129.3 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">132.3 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">100%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+2598%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>cold cache (engine-level); OS page cache not flushed</li></ul>
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Cache warm repeated</div>
+      <div class="bench-id">cache_warm_repeated</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">17.1ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:90.8%"></div></div>
+        <span class="ms">15.6ms</span>
+      </div>
+    </div>
+    <div class="badge win">1.10×<span class="sub">9% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">19.8ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">13.3ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">25.1ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">23.1ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">65.6</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">72.2</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">130.5 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">130.5 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+10%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+</div>
+</section>
+
+<section class="category" data-category="concurrency">
+  <header class="cat-head">
+    <div>
+      <h2>Concurrency</h2>
+      <p class="cat-blurb">Simulated agents working in parallel.</p>
+    </div>
+    <div class="cat-stats">
+      <span><strong>5</strong>/5 optimized wins</span>
+      <span>avg <strong>17.7×</strong></span>
+      
+    </div>
+  </header>
+  <div class="bench-list">
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Concurrent agents 1</div>
+      <div class="bench-id">concurrent_agents_1</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">249.6ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:6.8%"></div></div>
+        <span class="ms">17.0ms</span>
+      </div>
+    </div>
+    <div class="badge win">14.67×<span class="sub">93% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">246.8ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">17.7ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">270.4ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">19.3ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.0</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">0.2</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">132.9 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">134.2 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">107%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+1367%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>agents=1</li><li>queue_tasks=4</li><li>wall_ms=18</li><li>wall_ms=270</li></ul>
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Concurrent agents 2</div>
+      <div class="bench-id">concurrent_agents_2</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">256.6ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:7.4%"></div></div>
+        <span class="ms">19.1ms</span>
+      </div>
+    </div>
+    <div class="badge win">13.45×<span class="sub">93% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">255.5ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">18.7ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">266.9ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">24.0ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.0</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">0.4</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">135.1 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">135.1 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">186%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+1245%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>agents=2</li><li>queue_tasks=8</li><li>wall_ms=18</li><li>wall_ms=253</li></ul>
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Concurrent agents 4</div>
+      <div class="bench-id">concurrent_agents_4</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">477.8ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:5.3%"></div></div>
+        <span class="ms">25.1ms</span>
+      </div>
+    </div>
+    <div class="badge win">19.05×<span class="sub">95% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">532.6ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">22.3ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">560.9ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">40.1ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.0</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">0.6</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">136.0 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">136.7 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">164%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+1805%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>agents=4</li><li>queue_tasks=16</li><li>wall_ms=38</li><li>wall_ms=560</li></ul>
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Concurrent agents 8</div>
+      <div class="bench-id">concurrent_agents_8</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">704.1ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:4.5%"></div></div>
+        <span class="ms">31.4ms</span>
+      </div>
+    </div>
+    <div class="badge win">22.42×<span class="sub">96% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">681.4ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">32.5ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">810.9ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">36.3ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.0</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">1.0</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">141.1 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">144.0 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">407%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+2142%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>agents=8</li><li>queue_tasks=32</li><li>wall_ms=28</li><li>wall_ms=597</li></ul>
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Concurrent agents 16</div>
+      <div class="bench-id">concurrent_agents_16</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">998.7ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:5.3%"></div></div>
+        <span class="ms">52.6ms</span>
+      </div>
+    </div>
+    <div class="badge win">18.99×<span class="sub">95% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">925.5ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">50.7ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">1.42s</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">63.5ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.1</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">1.2</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">143.5 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">148.8 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">543%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+1799%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>agents=16</li><li>queue_tasks=64</li><li>wall_ms=1029</li><li>wall_ms=58</li></ul>
+  </details>
+</article>
+</div>
+</section>
+
+<section class="category" data-category="context">
+  <header class="cat-head">
+    <div>
+      <h2>Context</h2>
+      <p class="cat-blurb">Building context bundles for downstream work.</p>
+    </div>
+    <div class="cat-stats">
+      <span><strong>1</strong>/1 optimized wins</span>
+      <span>avg <strong>100.4×</strong></span>
+      
+    </div>
+  </header>
+  <div class="bench-list">
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Context prepare</div>
+      <div class="bench-id">context_prepare</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">489.1ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:1.0%"></div></div>
+        <span class="ms">4.9ms</span>
+      </div>
+    </div>
+    <div class="badge win">100.44×<span class="sub">99% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">572.6ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">5.3ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">592.2ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">5.8ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.1</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">5.7</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">134.0 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">132.9 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">107%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+9944%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>AI generation not included — context prep only</li><li>tokens_per_sec=12186.4</li><li>tokens_per_sec=1287991.0</li></ul>
+  </details>
+</article>
+</div>
+</section>
+
+<section class="category" data-category="discovery">
+  <header class="cat-head">
+    <div>
+      <h2>Discovery</h2>
+      <p class="cat-blurb">How fast each engine finds files in the repo tree.</p>
+    </div>
+    <div class="cat-stats">
+      <span><strong>2</strong>/2 optimized wins</span>
+      <span>avg <strong>899.6×</strong></span>
+      
+    </div>
+  </header>
+  <div class="bench-list">
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Discovery full</div>
+      <div class="bench-id">discovery_full</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">251.8ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:0.1%"></div></div>
+        <span class="ms">318µs</span>
+      </div>
+    </div>
+    <div class="badge win">790.51×<span class="sub">100% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">246.6ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">262µs</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">299.8ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">679µs</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">40.0</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">31535.9</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">80.4 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">80.4 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">100%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+78797%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Discovery ext filter</div>
+      <div class="bench-id">discovery_ext_filter</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">168.7ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:0.1%"></div></div>
+        <span class="ms">167µs</span>
+      </div>
+    </div>
+    <div class="badge win">1008.63×<span class="sub">100% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">168.6ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">174µs</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">173.4ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">203µs</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">35.3</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">35645.8</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">80.6 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">80.6 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+100763%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>git-aware discovery via ignore crate — cold OS cache not flushed</li><li>normal_files=1013 optimized_files=1008 (git-aware ignore may differ)</li></ul>
+  </details>
+</article>
+</div>
+</section>
+
+<section class="category" data-category="editing">
+  <header class="cat-head">
+    <div>
+      <h2>Editing</h2>
+      <p class="cat-blurb">Safe multi-file edits with conflict checks.</p>
+    </div>
+    <div class="cat-stats">
+      <span><strong>4</strong>/5 optimized wins</span>
+      <span>avg <strong>1.2×</strong></span>
+      
+    </div>
+  </header>
+  <div class="bench-list">
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Edit 1</div>
+      <div class="bench-id">edit_1</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">32.9ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:90.7%"></div></div>
+        <span class="ms">29.9ms</span>
+      </div>
+    </div>
+    <div class="badge win">1.10×<span class="sub">9% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">29.2ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">27.2ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">52.0ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">41.9ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.0</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">0.0</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">129.3 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">129.3 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+10%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Edit 10</div>
+      <div class="bench-id">edit_10</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">93.4ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:92.1%"></div></div>
+        <span class="ms">86.0ms</span>
+      </div>
+    </div>
+    <div class="badge win">1.09×<span class="sub">8% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">92.4ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">86.9ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">103.5ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">93.5ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.7</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">0.8</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">129.4 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">129.4 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+9%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Edit 50</div>
+      <div class="bench-id">edit_50</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: tie</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">580.9ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:98.4%"></div></div>
+        <span class="ms">571.5ms</span>
+      </div>
+    </div>
+    <div class="badge flat">1.02×<span class="sub">≈ same</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">674.5ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">605.1ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">777.1ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">668.8ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.8</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">0.8</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">129.5 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">129.5 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">36%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">15%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+2%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Edit 100</div>
+      <div class="bench-id">edit_100</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">953.8ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:86.3%"></div></div>
+        <span class="ms">822.7ms</span>
+      </div>
+    </div>
+    <div class="badge win">1.16×<span class="sub">14% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">1.00s</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">846.7ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">1.21s</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">1.25s</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.9</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">1.1</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">129.9 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">130.0 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">73%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">14%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+16%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Edit 500</div>
+      <div class="bench-id">edit_500</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">5.80s</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:72.0%"></div></div>
+        <span class="ms">4.18s</span>
+      </div>
+    </div>
+    <div class="badge win">1.39×<span class="sub">28% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">6.83s</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">4.68s</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">7.24s</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">6.04s</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.8</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">1.1</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">131.7 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">131.8 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">107%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">164%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+39%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+</div>
+</section>
+
+<section class="category" data-category="hashing">
+  <header class="cat-head">
+    <div>
+      <h2>Hashing</h2>
+      <p class="cat-blurb">Content hashing throughput (SHA-256 / BLAKE3 / XXH3).</p>
+    </div>
+    <div class="cat-stats">
+      <span><strong>3</strong>/3 optimized wins</span>
+      <span>avg <strong>3.0×</strong></span>
+      
+    </div>
+  </header>
+  <div class="bench-list">
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Hash sha256</div>
+      <div class="bench-id">hash_sha256</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">169.2ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:34.2%"></div></div>
+        <span class="ms">57.9ms</span>
+      </div>
+    </div>
+    <div class="badge win">2.92×<span class="sub">66% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">165.2ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">66.1ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">201.8ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">75.6ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">59.4</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">173.6</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">231.9 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">231.9 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+192%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Hash blake3</div>
+      <div class="bench-id">hash_blake3</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">166.0ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:31.4%"></div></div>
+        <span class="ms">52.2ms</span>
+      </div>
+    </div>
+    <div class="badge win">3.18×<span class="sub">69% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">167.7ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">49.6ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">177.5ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">81.1ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">60.5</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">192.5</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">232.0 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">232.0 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+218%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Hash xxh3</div>
+      <div class="bench-id">hash_xxh3</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">158.8ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:33.4%"></div></div>
+        <span class="ms">53.1ms</span>
+      </div>
+    </div>
+    <div class="badge win">2.99×<span class="sub">67% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">160.5ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">50.2ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">172.9ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">73.2ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">63.2</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">189.2</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">232.0 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">232.0 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+199%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+</div>
+</section>
+
+<section class="category" data-category="indexing">
+  <header class="cat-head">
+    <div>
+      <h2>Indexing</h2>
+      <p class="cat-blurb">Full index build, warm load, and incremental updates.</p>
+    </div>
+    <div class="cat-stats">
+      <span><strong>5</strong>/5 optimized wins</span>
+      <span>avg <strong>252.7×</strong></span>
+      
+    </div>
+  </header>
+  <div class="bench-list">
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Index cold full</div>
+      <div class="bench-id">index_cold_full</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">10.42s</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:1.1%"></div></div>
+        <span class="ms">114.5ms</span>
+      </div>
+    </div>
+    <div class="badge win">91.03×<span class="sub">99% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">11.09s</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">117.6ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">12.13s</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">138.2ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">1.0</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">87.7</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">233.1 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">233.3 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">79%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+9003%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Index warm load</div>
+      <div class="bench-id">index_warm_load</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">1.4ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:0.1%"></div></div>
+        <span class="ms">2µs</span>
+      </div>
+    </div>
+    <div class="badge win">672.23×<span class="sub">100% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">1.5ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">2µs</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">1.8ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">3µs</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">6949.5</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">4671710.3</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">233.1 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">0 B</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+67123%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Incr 1</div>
+      <div class="bench-id">incr_1</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">9.19s</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:0.2%"></div></div>
+        <span class="ms">20.6ms</span>
+      </div>
+    </div>
+    <div class="badge win">446.75×<span class="sub">100% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">10.35s</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">20.9ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">10.96s</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">25.4ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">1.1</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">488.2</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">233.5 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">233.5 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">71%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+44576%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>incremental=false</li><li>incremental=true</li></ul>
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Incr 100</div>
+      <div class="bench-id">incr_100</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">11.29s</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:2.1%"></div></div>
+        <span class="ms">236.4ms</span>
+      </div>
+    </div>
+    <div class="badge win">47.74×<span class="sub">98% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">11.59s</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">227.0ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">11.81s</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">271.1ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.9</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">42.5</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">233.6 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">233.6 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">86%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">91%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+4674%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>incremental=false</li><li>incremental=true</li></ul>
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Incr 1000</div>
+      <div class="bench-id">incr_1000</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">11.99s</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:17.7%"></div></div>
+        <span class="ms">2.12s</span>
+      </div>
+    </div>
+    <div class="badge win">5.65×<span class="sub">82% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">11.84s</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">2.21s</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">15.52s</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">2.34s</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.8</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">4.7</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">233.8 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">233.8 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">46%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">107%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+465%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>incremental=false</li><li>incremental=true</li></ul>
+  </details>
+</article>
+</div>
+</section>
+
+<section class="category" data-category="intelligence">
+  <header class="cat-head">
+    <div>
+      <h2>Intelligence</h2>
+      <p class="cat-blurb">Symbol parse and lookup (syntactic, not LSP-grade).</p>
+    </div>
+    <div class="cat-stats">
+      <span><strong>2</strong>/2 optimized wins</span>
+      <span>avg <strong>24832.7×</strong></span>
+      
+    </div>
+  </header>
+  <div class="bench-list">
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Parse symbols full</div>
+      <div class="bench-id">parse_symbols_full</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">410.2ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:34.3%"></div></div>
+        <span class="ms">140.5ms</span>
+      </div>
+    </div>
+    <div class="badge win">2.92×<span class="sub">66% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">411.5ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">144.4ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">423.9ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">151.1ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.1</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">0.3</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">235.1 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">235.2 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">98%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+192%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>symbol_jaccard=1.000 (syntax-error files may diverge)</li></ul>
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Symbol lookup</div>
+      <div class="bench-id">symbol_lookup</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">1.82s</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:0.0%"></div></div>
+        <span class="ms">37µs</span>
+      </div>
+    </div>
+    <div class="badge win">49662.52×<span class="sub">100% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">1.73s</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">37µs</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">2.74s</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">51µs</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.0</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">84.7</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">235.2 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">0 B</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">109%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+4966152%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    <ul class='notes'><li>Symbol extraction via Tree-sitter + regex fallback; not LSP-backed reference accuracy</li></ul>
+  </details>
+</article>
+</div>
+</section>
+
+<section class="category" data-category="search">
+  <header class="cat-head">
+    <div>
+      <h2>Search</h2>
+      <p class="cat-blurb">Text and regex search across the dataset.</p>
+    </div>
+    <div class="cat-stats">
+      <span><strong>6</strong>/6 optimized wins</span>
+      <span>avg <strong>94.6×</strong></span>
+      
+    </div>
+  </header>
+  <div class="bench-list">
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Search exact</div>
+      <div class="bench-id">search_exact</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">427.2ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:32.0%"></div></div>
+        <span class="ms">136.7ms</span>
+      </div>
+    </div>
+    <div class="badge win">3.12×<span class="sub">68% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">422.2ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">134.0ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">491.8ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">157.6ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">22.6</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">70.5</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">230.1 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">208.5 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">100%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+212%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Search case insensitive</div>
+      <div class="bench-id">search_case_insensitive</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">546.1ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:26.5%"></div></div>
+        <span class="ms">144.8ms</span>
+      </div>
+    </div>
+    <div class="badge win">3.77×<span class="sub">73% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">503.0ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">134.3ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">756.2ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">210.5ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">17.7</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">66.6</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">241.1 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">231.9 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">96%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+277%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Search regex</div>
+      <div class="bench-id">search_regex</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">1.95s</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:0.2%"></div></div>
+        <span class="ms">4.2ms</span>
+      </div>
+    </div>
+    <div class="badge win">464.14×<span class="sub">100% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">1.96s</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">4.0ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">2.71s</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">7.0ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.0</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">3.5</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">96.9 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">97.0 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">100%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+46314%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Search multi pattern</div>
+      <div class="bench-id">search_multi_pattern</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">1.23s</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:17.8%"></div></div>
+        <span class="ms">218.4ms</span>
+      </div>
+    </div>
+    <div class="badge win">5.61×<span class="sub">82% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">1.09s</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">222.9ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">2.07s</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">447.9ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">14.4</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">44.4</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">282.0 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">287.0 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">107%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+218%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Search rare</div>
+      <div class="bench-id">search_rare</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">766.8ms</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:1.1%"></div></div>
+        <span class="ms">8.8ms</span>
+      </div>
+    </div>
+    <div class="badge win">87.14×<span class="sub">99% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">821.4ms</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">8.7ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">974.1ms</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">10.9ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">0.1</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">8.2</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">99.2 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">99.2 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">107%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">0%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+8614%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+
+<article class="bench">
+  <div class="bench-top">
+    <div>
+      <div class="bench-name">Search frequent</div>
+      <div class="bench-id">search_frequent</div>
+      <div class="meta-line">
+        <span class="pill ok">correct</span>
+        <span class="pill">winner: optimized</span>
+      </div>
+    </div>
+    <div class="bars" title="Relative wall time">
+      <div class="bar-row">
+        <span class="who">Normal</span>
+        <div class="track"><div class="fill n" style="width:100.0%"></div></div>
+        <span class="ms">1.00s</span>
+      </div>
+      <div class="bar-row">
+        <span class="who">Optim.</span>
+        <div class="track"><div class="fill o" style="width:25.6%"></div></div>
+        <span class="ms">257.0ms</span>
+      </div>
+    </div>
+    <div class="badge win">3.90×<span class="sub">74% less time</span></div>
+  </div>
+  <details class="more">
+    <summary>Details — latency, throughput, resources</summary>
+    <div class="grid-metrics">
+      <div class="metric"><div class="k">Normal P50</div><div class="v">1.07s</div></div>
+      <div class="metric"><div class="k">Optim. P50</div><div class="v">234.4ms</div></div>
+      <div class="metric"><div class="k">Normal P95</div><div class="v">1.27s</div></div>
+      <div class="metric"><div class="k">Optim. P95</div><div class="v">403.6ms</div></div>
+      <div class="metric"><div class="k">Normal MB/s</div><div class="v">9.6</div></div>
+      <div class="metric"><div class="k">Optim. MB/s</div><div class="v">37.5</div></div>
+      <div class="metric"><div class="k">Normal peak RAM</div><div class="v">247.2 MB</div></div>
+      <div class="metric"><div class="k">Optim. peak RAM</div><div class="v">261.7 MB</div></div>
+      <div class="metric"><div class="k">Normal CPU</div><div class="v">107%</div></div>
+      <div class="metric"><div class="k">Optim. CPU</div><div class="v">122%</div></div>
+      <div class="metric"><div class="k">Throughput Δ</div><div class="v">+290%</div></div>
+      <div class="metric"><div class="k">Samples</div><div class="v">10</div></div>
+    </div>
+    
+  </details>
+</article>
+</div>
+</section>
+
+
+  
+<section class="insights">
+  <h2>What this means</h2>
+  <ul><li><span class="tag">best</span> <strong>Symbol lookup</strong> — Optimized is <strong>49662.5×</strong> faster (100% less wall time).</li>
+<li><span class="tag warn">flat</span> Little gain on: Edit 10, Edit 50.</li>
+<li><span class="tag warn">smallest gain</span> <strong>Edit 50</strong> at 1.02× — worth checking under heavier profiles.</li>
+<li><span class="tag">tip</span> More workers are not always faster on 16&nbsp;GB laptops — concurrency benches often plateau.</li>
+<li><span class="tag">tip</span> Prefer BLAKE3/XXH3 when cryptographic hashing is not required; keep incremental indexing for edit-heavy flows.</li></ul>
+</section>
+
+
+  <footer class="footer">
+    <strong>Environment</strong>
+    <dl>
+      <div><dt>OS / Arch</dt><dd>windows · x86_64</dd></div>
+      <div><dt>CPU / RAM</dt><dd>16 cores · 15.8 GB</dd></div>
+      <div><dt>Rustc</dt><dd>rustc 1.99.0 (b940084d7 2026-09-28)</dd></div>
+      <div><dt>Suite wall</dt><dd>1058.6s (startup 3 ms)</dd></div>
+      <div><dt>Host</dt><dd>rootnship</dd></div>
+      <div><dt>Seed</dt><dd>0x4b4c4f5544000001</dd></div>
+    </dl>
+    <p style="margin-top:1rem">Regenerate with <code>cargo run --release -- report</code>. Raw data: <code>latest-summary.json</code>.</p>
+  </footer>
+</main>
+<script>
+(function () {
+  const chips = document.querySelectorAll('.chip');
+  const sections = document.querySelectorAll('.category');
+  const empty = document.getElementById('empty-msg');
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const f = chip.dataset.filter;
+      let shown = 0;
+      sections.forEach(sec => {
+        const show = f === 'all' || sec.dataset.category === f;
+        sec.hidden = !show;
+        if (show) shown++;
+      });
+      empty.style.display = shown ? 'none' : 'block';
+    });
+  });
+})();
+</script>
+</body>
+</html>
